@@ -69,12 +69,38 @@
 
 <article class="markdown-body blog-body">
   <h1 id="viewing-turbulence">Viewing turbulence</h1>
+<p>The past few months, I have been working on modeling turbulence in a channel flow.
+These flows are difficult to predict because very small scale structures, called eddies, form, and they contribute to the larger scales.
+When the flow becomes more turbulent, these eddies become even smaller, requiring an even larger resolution.
+This is why we can't simulate fully resolved flows around airplanes.</p>
+<p>My work tries to model the coarse dynamics with machine learning; the idea is that it would (hopefully) find patterns at the coarse resolution to predict the effect of unresolved dynamics.
+Since not everything can be resolved, it uses stochasticity.</p>
+<p>To train these machine-learning models, I need data.
+The most trustable source of data would be a direct numerical simulation (DNS), that resolves all scales, and provides the full flow field.
+To do so, I have written my own solver specialized to these types of flows, ported on Nvidia GPUs (optimized on A100 and H200 with nv-link), reaching 80% of the peak performance.
+The solver uses a <script type="math/tex">4^\text{th}</script> order energy-conserving finite difference scheme in space, RK3 in time, and a direct poisson solver that uses FFTs and a tridiagonal solver to maintain incompressibility.</p>
+<h2 id="channel-flow">Channel flow</h2>
+<p>I first verified the code on a channel flow at <script type="math/tex">\mathrm{Re}_\tau = 180</script> and  <script type="math/tex">\mathrm{Re}_\tau = 395</script> against Moser, Kim &amp; Mansour (1999), and <script type="math/tex">\mathrm{Re}_\tau = 1000</script> against Lee &amp; Moser (2015), and that the grid is converged.
+Below are the mean velocity and the fluctuation profiles of the flow at <script type="math/tex">\mathrm{Re}_\tau = 1000</script>:</p>
+<figure class="image-wrap image-center" style="width: 50%;">
+  <img width="222" height="162" loading="lazy" src="../images/blog/viewing-turbulence/channel_retau_1000/mean_velocity.svg" alt="Mean velocity predicted by the solver at different grid resolutions, and Lee & Moser reference, for $\mathrm{Re}_\tau = 1000$.">
+  <figcaption class="image-caption">Mean velocity predicted by the solver at different grid resolutions, and Lee & Moser reference, for <span style="white-space: nowrap;"><script type="math/tex">\mathrm{Re}_\tau = 1000</script>.</span></figcaption>
+</figure>
+
+<figure class="image-wrap image-center" style="width: 100%;">
+  <img width="457" height="283" loading="lazy" src="../images/blog/viewing-turbulence/channel_retau_1000/fluctuations.svg" alt="Fluctuations of the flow at $\mathrm{Re}_\tau = 1000$.">
+  <figcaption class="image-caption">Fluctuations of the flow at <span style="white-space: nowrap;"><script type="math/tex">\mathrm{Re}_\tau = 1000</script>.</span></figcaption>
+</figure>
+
+<p>I really wanted to see what these small structures look like. 
+A common way of looking at those is to look at isosurfaces of the Q-criterion, which are shown below, colored by the streamwise vorticity:</p>
 <figure class="video-wrap video-hls" style="width: 100%;">
   <video controls muted loop playsinline preload="none" width="1920" height="1080"
          poster="https://media.lucasamoudruz.com/videos/viewing-turbulence/channel_retau1000/poster.jpg" data-src="https://media.lucasamoudruz.com/videos/viewing-turbulence/channel_retau1000/master.m3u8" aria-label="Turbulent channel flow at Re_tau = 1000: Q-criterion isosurfaces coloured by streamwise vorticity. Use the menu in the corner to force 4K."></video>
   <figcaption class="image-caption">Turbulent channel flow at <span style="white-space: nowrap;"><script type="math/tex">Re_\tau = 1000</script>:</span> Q-criterion isosurfaces coloured by streamwise vorticity. Use the menu in the corner to force 4K.</figcaption>
 </figure>
 
+<h2 id="periodic-hill">Periodic hill</h2>
 <figure class="video-wrap video-hls" style="width: 100%;">
   <video controls muted loop playsinline preload="none" width="1920" height="1080"
          poster="https://media.lucasamoudruz.com/videos/viewing-turbulence/periodic_hill_re5600/poster.jpg" data-src="https://media.lucasamoudruz.com/videos/viewing-turbulence/periodic_hill_re5600/master.m3u8" aria-label="Flow over periodic hills at Re_h = 5600: Q-criterion isosurfaces coloured by streamwise velocity, so that the recirculating fluid behind each hill stands out."></video>
