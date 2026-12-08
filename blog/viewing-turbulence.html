@@ -7,17 +7,19 @@
   <title>Viewing turbulence – Lucas Amoudruz</title>
   <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
-  <meta name="description" content="The past few months, I have been working on modeling turbulence in a channel flow. These flows are difficult to predict because very small scale structures…" />
+  <meta name="description" content="Rendering the small structures of turbulent flows from my GPU solver." />
   <link rel="canonical" href="https://lucasamoudruz.com/blog/viewing-turbulence.html" />
   <meta property="og:site_name" content="Lucas Amoudruz" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Viewing turbulence" />
-  <meta property="og:description" content="The past few months, I have been working on modeling turbulence in a channel flow. These flows are difficult to predict because very small scale structures…" />
+  <meta property="og:description" content="Rendering the small structures of turbulent flows from my GPU solver." />
   <meta property="og:url" content="https://lucasamoudruz.com/blog/viewing-turbulence.html" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Viewing turbulence" />
-  <meta name="twitter:description" content="The past few months, I have been working on modeling turbulence in a channel flow. These flows are difficult to predict because very small scale structures…" />
-  <meta name="robots" content="noindex" />
+  <meta name="twitter:description" content="Rendering the small structures of turbulent flows from my GPU solver." />
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Viewing turbulence", "description": "Rendering the small structures of turbulent flows from my GPU solver.", "url": "https://lucasamoudruz.com/blog/viewing-turbulence.html", "mainEntityOfPage": "https://lucasamoudruz.com/blog/viewing-turbulence.html", "datePublished": "2026-11-21", "author": {"@type": "Person", "name": "Lucas Amoudruz", "url": "https://lucasamoudruz.com/"}}
+  </script>
   <link rel="stylesheet" href="../css/main.css" />
   <link rel="stylesheet" href="../css/codehilite.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,18 +72,18 @@
 
 <article class="markdown-body blog-body">
   <h1 id="viewing-turbulence">Viewing turbulence</h1>
-<p>The past few months, I have been working on modeling turbulence in a channel flow.
-These flows are difficult to predict because very small scale structures, called eddies, form, and they contribute to the larger scales.
-When the flow becomes more turbulent, these eddies become even smaller, requiring an even larger resolution.
+<p>November 21, 2026</p>
+<p>Over the past few months, I have worked on modeling turbulence in a channel flow with machine learning.
+These flows are difficult to predict because very small scale structures form, and they influence the larger scales.
+When the flow becomes more turbulent, these structures become even smaller, requiring an even finer resolution, and it quickly becomes intractable to resolve them.
 This is why we can't simulate fully resolved flows around airplanes.</p>
-<p>My work tries to model the coarse dynamics with machine learning; the idea is that it would (hopefully) find patterns at the coarse resolution to predict the effect of unresolved dynamics.
-Since not everything can be resolved, it uses stochasticity.</p>
-<p>To train these machine-learning models, I need data.
-The most trustable source of data would be a direct numerical simulation (DNS), that resolves all scales, and provides the full flow field.
-To do so, I have written my own solver specialized to these types of flows, ported on Nvidia GPUs (optimized on A100 and H200 with nv-link), reaching 80% of the peak performance.
-The solver uses a <script type="math/tex">4^\text{th}</script> order energy-conserving finite difference scheme in space, RK3 in time, and a direct poisson solver that uses FFTs and a tridiagonal solver to maintain incompressibility.</p>
+<p>To get around this, my work tests how far machine learning can model the flow dynamics at the coarse scales alone, ignoring the small ones.
+Training such models requires data, and the most reliable data come from direct numerical simulations (DNS), which resolve all scales and provide the full flow field.
+I have written my own solver specialized to these types of flows, ported to Nvidia GPUs (optimized on A100 and H200 with NVLink), reaching about 80% of the peak bandwidth.
+The solver uses a <script type="math/tex">4^\text{th}</script> order energy-conserving finite difference scheme in space, RK3 in time, and a direct Poisson solver that uses FFTs and a tridiagonal solver to maintain incompressibility.</p>
+<p>Below are visualizations of the small structures in two canonical cases: a turbulent channel flow and the flow over periodic hills.</p>
 <h2 id="channel-flow">Channel flow</h2>
-<p>I first verified the code on a channel flow at <script type="math/tex">\mathrm{Re}_\tau = 180</script> and  <script type="math/tex">\mathrm{Re}_\tau = 395</script> against Moser, Kim &amp; Mansour (1999), and <script type="math/tex">\mathrm{Re}_\tau = 1000</script> against Lee &amp; Moser (2015), and that the grid is converged.
+<p>I first tested my code on a turbulent channel flow at <script type="math/tex">\mathrm{Re}_\tau = 180</script> and <script type="math/tex">\mathrm{Re}_\tau = 395</script> against Moser, Kim &amp; Mansour (1999), and <script type="math/tex">\mathrm{Re}_\tau = 1000</script> against Lee &amp; Moser (2015), and checked grid convergence.
 Below are the mean velocity and the fluctuation profiles of the flow at <script type="math/tex">\mathrm{Re}_\tau = 1000</script>:</p>
 <figure class="image-wrap image-center" style="width: 50%;">
   <img width="222" height="162" loading="lazy" src="../images/blog/viewing-turbulence/channel_retau_1000/mean_velocity.svg" alt="Mean velocity predicted by the solver at different grid resolutions, and Lee & Moser reference, for $\mathrm{Re}_\tau = 1000$.">
@@ -93,21 +95,36 @@ Below are the mean velocity and the fluctuation profiles of the flow at <script 
   <figcaption class="image-caption">Fluctuations of the flow at <span style="white-space: nowrap;"><script type="math/tex">\mathrm{Re}_\tau = 1000</script>.</span></figcaption>
 </figure>
 
-<p>I really wanted to see what these small structures look like. 
-A common way of looking at those is to look at isosurfaces of the Q-criterion, which are shown below, colored by the streamwise vorticity:</p>
+<p>The code reproduces the main flow statistics in those conditions.
+I then produced a visualization of the small structures, by extracting isosurfaces of the Q-criterion, colored by the streamwise vorticity:</p>
 <figure class="video-wrap video-hls" style="width: 100%;">
   <video controls muted loop playsinline preload="none" width="1920" height="1080"
-         poster="https://media.lucasamoudruz.com/videos/viewing-turbulence/channel_retau1000/poster.jpg" data-src="https://media.lucasamoudruz.com/videos/viewing-turbulence/channel_retau1000/master.m3u8" aria-label="Turbulent channel flow at Re_tau = 1000: Q-criterion isosurfaces coloured by streamwise vorticity. Use the menu in the corner to force 4K."></video>
-  <figcaption class="image-caption">Turbulent channel flow at <span style="white-space: nowrap;"><script type="math/tex">Re_\tau = 1000</script>:</span> Q-criterion isosurfaces coloured by streamwise vorticity. Use the menu in the corner to force 4K.</figcaption>
+         poster="https://media.lucasamoudruz.com/videos/viewing-turbulence/channel_retau1000/poster.jpg" data-src="https://media.lucasamoudruz.com/videos/viewing-turbulence/channel_retau1000/master.m3u8" aria-label="Turbulent channel flow at mathrmRe_tau = 1000: Q-criterion isosurfaces colored by streamwise vorticity. Use the menu in the corner to force 4K."></video>
+  <figcaption class="image-caption">Turbulent channel flow at <span style="white-space: nowrap;"><script type="math/tex">\mathrm{Re}_\tau = 1000</script>:</span> Q-criterion isosurfaces colored by streamwise vorticity. Use the menu in the corner to force 4K.</figcaption>
 </figure>
 
+<p>The bottom surface represents the wall, each big rectangle is a periodic domain, and you can see the smaller rectangles showing the grid spacing.
+The visualization is rendered at every time step of the solver, which required a bit of engineering: the program simulates, extracts the iso-surfaces of the Q-criterion in-situ, and visualizes them on the same node as the simulation to avoid a large disk footprint and writing to the slower scratch filesystem.</p>
+<p>The dynamics are incredibly rich, and it is not yet clear whether machine learning can reproduce the effective dynamics of these flows.</p>
 <h2 id="periodic-hill">Periodic hill</h2>
+<p>I applied the same procedure to a more complex geometry that produces flow separation, with, in addition, immersed boundary forcing to model the non-flat walls.
+After validating the flow against reference results in the literature, I visualized the structures again, as shown below:</p>
 <figure class="video-wrap video-hls" style="width: 100%;">
   <video controls muted loop playsinline preload="none" width="1920" height="1080"
-         poster="https://media.lucasamoudruz.com/videos/viewing-turbulence/periodic_hill_re5600/poster.jpg" data-src="https://media.lucasamoudruz.com/videos/viewing-turbulence/periodic_hill_re5600/master.m3u8" aria-label="Flow over periodic hills at Re_h = 5600: Q-criterion isosurfaces coloured by streamwise velocity, so that the recirculating fluid behind each hill stands out."></video>
-  <figcaption class="image-caption">Flow over periodic hills at <span style="white-space: nowrap;"><script type="math/tex">Re_h = 5600</script>:</span> Q-criterion isosurfaces coloured by streamwise velocity, so that the recirculating fluid behind each hill stands out.</figcaption>
+         poster="https://media.lucasamoudruz.com/videos/viewing-turbulence/periodic_hill_re5600/poster.jpg" data-src="https://media.lucasamoudruz.com/videos/viewing-turbulence/periodic_hill_re5600/master.m3u8" aria-label="Flow over periodic hills at mathrmRe_h = 5600: Q-criterion isosurfaces colored by streamwise velocity, so that the recirculating fluid behind each hill stands out."></video>
+  <figcaption class="image-caption">Flow over periodic hills at <span style="white-space: nowrap;"><script type="math/tex">\mathrm{Re}_h = 5600</script>:</span> Q-criterion isosurfaces colored by streamwise velocity, so that the recirculating fluid behind each hill stands out.</figcaption>
 </figure>
+
+<p>Here again, small structures keep appearing and dissipating over time.
+There is a ton of literature describing the movements of these structures, but I just wanted to see them for myself, to get a feel for what the machine learning model has to capture.</p>
+<p>In any case, visualization is always a beautiful process.
+This makes me want to reproduce and visualize more of the large scale simulations I did in the past, in particular those involving <a href="https://doi.org/10.1063/5.0274623">blood flows</a>, where individual blood cells replace the small structures we saw here, with equally complex dynamics.</p>
 </article>
+
+<nav class="post-nav" aria-label="Post navigation">
+  <span class="post-nav-link post-nav-empty"></span>
+  <a class="post-nav-link post-nav-next" href="heat-gp.html"><span class="post-nav-dir">Older →</span><span class="post-nav-title">A heated rod: from physics to Gaussian process regression</span></a>
+</nav>
 
 </main>
 

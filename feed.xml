@@ -5,7 +5,14 @@
     <link>https://lucasamoudruz.com</link>
     <description>Personal blog covering scientific computing, fluid dynamics, and more</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 29 Nov 2026 17:45:13 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 16:11:25 +0000</lastBuildDate>
+  <item>
+    <title>Viewing turbulence</title>
+    <link>https://lucasamoudruz.com/blog/viewing-turbulence.html</link>
+    <guid>https://lucasamoudruz.com/blog/viewing-turbulence.html</guid>
+    <pubDate>Sat, 21 Nov 2026 00:00:00 +0000</pubDate>
+    <description>Rendering the small structures of turbulent flows from my GPU solver.</description>
+  </item>
   <item>
     <title>A heated rod: from physics to Gaussian process regression</title>
     <link>https://lucasamoudruz.com/blog/heat-gp.html</link>
