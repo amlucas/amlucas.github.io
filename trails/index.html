@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Boulder trails</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" />
+  <link rel="stylesheet" href="trails.css" />
+</head>
+<body>
+
+<div id="map"></div>
+
+<section id="panel" class="panel" aria-label="Trail progress and filters">
+  <header class="panel-head">
+    <div class="panel-title">
+      <h1>Boulder trails</h1>
+      <button id="toggle" class="icon-btn" aria-expanded="true" aria-controls="panel-body" title="Show or hide the options">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
+      <div class="progress-fill" id="bar-fill"></div>
+    </div>
+    <p class="progress-text" id="progress-text">Loading trails…</p>
+  </header>
+
+  <div class="panel-body" id="panel-body">
+    <label class="field" for="steep">
+      <span class="field-label">Fade trails steeper than <strong id="steep-value">off</strong></span>
+      <input type="range" id="steep" min="5" max="40" step="1" value="40" />
+    </label>
+
+    <label class="check"><input type="checkbox" id="paved" /> Hide paved paths</label>
+
+    <div class="legend" aria-label="Colour legend">
+      <span class="field-label">Grade</span>
+      <ul id="legend"></ul>
+    </div>
+
+    <div class="row">
+      <div class="seg" role="group" aria-label="Base map">
+        <button data-base="topo" class="on">Topo</button>
+        <button data-base="sat">Satellite</button>
+      </div>
+      <div class="seg" role="group" aria-label="Units">
+        <button data-units="km" class="on">km</button>
+        <button data-units="mi">mi</button>
+      </div>
+    </div>
+
+    <details class="backup">
+      <summary>Backup</summary>
+      <p>Done marks are saved in this browser only. Export them to keep a copy or move to another device.</p>
+      <div class="row">
+        <button id="export" class="btn">Export</button>
+        <button id="import" class="btn">Import</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden />
+      </div>
+    </details>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script src="trails.js"></script>
+</body>
+</html>
